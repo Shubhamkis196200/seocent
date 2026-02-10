@@ -1,6 +1,9 @@
+import SEO from '../components/SEO'
+
 export default function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
+      <SEO title="About" description="Learn about SeoCent — a collection of 50+ free online SEO and web development tools." path="/about" />
       <h1 className="text-3xl font-bold text-gray-900 mb-6">About SEOCent</h1>
       <div className="prose max-w-none text-gray-600 space-y-4">
         <p>SEOCent is a free online platform offering 50+ tools for SEO professionals, content creators, and web developers. Our mission is to make professional-grade tools accessible to everyone — no signup, no payment, no limits.</p>

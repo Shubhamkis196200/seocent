@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ToolLayout, InputField, ResultBox } from '../../components/ToolUI'
+import { ToolLayout, InputField, ResultBox, SelectField } from '../../components/ToolUI'
 
 export default function OpenGraphGenerator() {
   const [title, setTitle] = useState('')
@@ -16,24 +16,30 @@ export default function OpenGraphGenerator() {
     url && `<meta property="og:url" content="${url}">`,
     image && `<meta property="og:image" content="${image}">`,
     siteName && `<meta property="og:site_name" content="${siteName}">`,
+    `<meta property="og:locale" content="en_US">`,
   ].filter(Boolean).join('\n')
 
   return (
-    <ToolLayout title="Open Graph Generator" description="Create Open Graph meta tags for social media sharing.">
-      <div className="space-y-1">
-        <div className="mb-3">
-          <label className="block text-sm font-medium text-gray-700 mb-1">OG Type</label>
-          <select value={type} onChange={e => setType(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full">
-            {['website', 'article', 'product', 'profile', 'video.movie', 'music.song'].map(t => <option key={t} value={t}>{t}</option>)}
-          </select>
-        </div>
-        <InputField label="Title" value={title} onChange={setTitle} placeholder="Page title" />
-        <InputField label="Description" value={desc} onChange={setDesc} placeholder="Brief description" />
-        <InputField label="URL" value={url} onChange={setUrl} placeholder="https://example.com" />
-        <InputField label="Image URL" value={image} onChange={setImage} placeholder="https://example.com/image.jpg" />
+    <ToolLayout title="Open Graph Generator" description="Create Open Graph meta tags for rich social media previews on Facebook, LinkedIn, and more."
+      faqItems={[
+        { q: 'What is Open Graph?', a: 'Open Graph is a protocol created by Facebook that controls how URLs are displayed when shared on social media.' },
+        { q: 'What image size should I use?', a: 'The recommended OG image size is 1200×630 pixels for optimal display across platforms.' },
+      ]}
+    >
+      <div className="grid md:grid-cols-2 gap-4">
+        <InputField label="Title" value={title} onChange={setTitle} placeholder="Page Title" />
         <InputField label="Site Name" value={siteName} onChange={setSiteName} placeholder="My Website" />
       </div>
-      <ResultBox label="Open Graph Tags" value={output} />
+      <InputField label="Description" value={desc} onChange={setDesc} placeholder="Brief description..." />
+      <div className="grid md:grid-cols-2 gap-4">
+        <InputField label="URL" value={url} onChange={setUrl} placeholder="https://example.com" />
+        <InputField label="Image URL" value={image} onChange={setImage} placeholder="https://example.com/image.jpg" />
+      </div>
+      <SelectField label="Type" value={type} onChange={setType} options={[
+        { value: 'website', label: 'Website' }, { value: 'article', label: 'Article' },
+        { value: 'product', label: 'Product' }, { value: 'profile', label: 'Profile' },
+      ]} />
+      <ResultBox label="Open Graph Tags" value={output} language="html" />
     </ToolLayout>
   )
 }

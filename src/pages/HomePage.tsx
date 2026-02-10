@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { tools, categories } from '../data/tools'
 import { Search, FileText, Type, Code, Image, Wrench } from 'lucide-react'
+import SEO from '../components/SEO'
 
 const iconMap: Record<string, any> = { FileText, Type, Code, Image, Wrench }
 const colorMap: Record<string, string> = { 'text-content': 'bg-blue-100 text-blue-600', 'seo-analysis': 'bg-green-100 text-green-600', 'developer': 'bg-purple-100 text-purple-600', 'image-media': 'bg-red-100 text-red-600', 'utility': 'bg-amber-100 text-amber-600' }
@@ -17,6 +18,7 @@ export default function HomePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
+      <SEO title="SeoCent" description="50+ free online SEO tools: word counter, meta tag generator, JSON formatter, password generator and more. No signup required." path="/" />
       {/* Hero */}
       <div className="text-center mb-10">
         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">50+ Free SEO Tools</h1>

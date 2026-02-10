@@ -1,4 +1,5 @@
 
+import SEO from '../components/SEO'
 
 const posts = [
   { slug: 'seo-basics', title: '10 SEO Basics Every Website Needs', excerpt: 'Learn the fundamental SEO practices that every website should implement to rank higher in search engines.', date: 'Feb 10, 2026' },
@@ -10,6 +11,7 @@ const posts = [
 export default function BlogPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
+      <SEO title="SEO Tips & Blog" description="SEO tips, guides, and best practices to help you rank higher in search engines." path="/blog" />
       <h1 className="text-3xl font-bold text-gray-900 mb-8">SEO Tips & Blog</h1>
       <div className="space-y-6">
         {posts.map(p => (

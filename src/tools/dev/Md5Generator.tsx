@@ -1,36 +1,82 @@
-// @ts-nocheck
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ToolLayout, Textarea, ResultBox } from '../../components/ToolUI'
-
-function md5(str: string): string {
-  function md5calc(s: string) {
-    function L(k: number, d: number) { return (k << d) | (k >>> (32 - d)) }
-    function K(G: number, k: number) { let Ia: number, d: number, F: number, H: number, x: number; F = (G & 2147483648); H = (k & 2147483648); Ia = (G & 1073741824); d = (k & 1073741824); x = (G & 1073741823) + (k & 1073741823); if (Ia & d) return (x ^ 2147483648 ^ F ^ H); if (Ia | d) { if (x & 1073741824) return (x ^ 3221225472 ^ F ^ H); else return (x ^ 1073741824 ^ F ^ H) } else return (x ^ F ^ H) }
-    function r(d: number, F: number, k: number) { return (d & F) | ((~d) & k) }
-    function q(d: number, F: number, k: number) { return (d & k) | (F & (~k)) }
-    function p(d: number, F: number, k: number) { return (d ^ F ^ k) }
-    function n(d: number, F: number, k: number) { return (F ^ (d | (~k))) }
-    function u(G: number, F: number, aa: number, Z: number, k: number, H: number, I: number) { G = K(G, K(K(r(F, aa, Z), k), I)); return K(L(G, H), F) }
-    function f(G: number, F: number, aa: number, Z: number, k: number, H: number, I: number) { G = K(G, K(K(q(F, aa, Z), k), I)); return K(L(G, H), F) }
-    function D(G: number, F: number, aa: number, Z: number, k: number, H: number, I: number) { G = K(G, K(K(p(F, aa, Z), k), I)); return K(L(G, H), F) }
-    function t(G: number, F: number, aa: number, Z: number, k: number, H: number, I: number) { G = K(G, K(K(n(F, aa, Z), k), I)); return K(L(G, H), F) }
-    function e(G: string) { let x: number[]; let k = G.length; let C = k + 8; let Y = (C - (C % 64)) / 64; let I = (Y + 1) * 16; x = Array(I - 1); let aa = 0; let F = 0; while (F < k) { let Z = (F - (F % 4)) / 4; let H = (F % 4) * 8; x[Z] = (x[Z] | (G.charCodeAt(F) << H)); F++ } let Z2 = (F - (F % 4)) / 4; let H2 = (F % 4) * 8; x[Z2] = x[Z2] | (128 << H2); x[I - 2] = k << 3; x[I - 1] = k >>> 29; return x }
-    function B(x: number) { let k = '', F = '', G: number, d: number; for (d = 0; d <= 3; d++) { G = (x >>> (d * 8)) & 255; F = '0' + G.toString(16); k = k + F.substr(F.length - 2, 2) } return k }
-    let C = e(s); let a = 1732584193, b = 4023233417, c = 2562383102, d = 271733878; let S: number; for (S = 0; S < C.length; S += 16) { let AA = a, BB = b, CC = c, DD = d; a=u(a,b,c,d,C[S+0],7,3614090360);d=u(d,a,b,c,C[S+1],12,3905402710);c=u(c,d,a,b,C[S+2],17,606105819);b=u(b,c,d,a,C[S+3],22,3250441966);a=u(a,b,c,d,C[S+4],7,4118548399);d=u(d,a,b,c,C[S+5],12,1200080426);c=u(c,d,a,b,C[S+6],17,2821735955);b=u(b,c,d,a,C[S+7],22,4249261313);a=u(a,b,c,d,C[S+8],7,1770035416);d=u(d,a,b,c,C[S+9],12,2336552879);c=u(c,d,a,b,C[S+10],17,4294925233);b=u(b,c,d,a,C[S+11],22,2304563134);a=u(a,b,c,d,C[S+12],7,1804603682);d=u(d,a,b,c,C[S+13],12,4254626195);c=u(c,d,a,b,C[S+14],17,2792965006);b=u(b,c,d,a,C[S+15],22,1236535329);a=f(a,b,c,d,C[S+1],5,4129170786);d=f(d,a,b,c,C[S+6],9,3225465664);c=f(c,d,a,b,C[S+11],14,643717713);b=f(b,c,d,a,C[S+0],20,3921069994);a=f(a,b,c,d,C[S+5],5,3593408605);d=f(d,a,b,c,C[S+10],9,38016083);c=f(c,d,a,b,C[S+15],14,3634488961);b=f(b,c,d,a,C[S+4],20,3889429448);a=f(a,b,c,d,C[S+9],5,568446438);d=f(d,a,b,c,C[S+14],9,3275163606);c=f(c,d,a,b,C[S+3],14,4107603335);b=f(b,c,d,a,C[S+8],20,1163531501);a=f(a,b,c,d,C[S+13],5,2850285829);d=f(d,a,b,c,C[S+2],9,4243563512);c=f(c,d,a,b,C[S+7],14,1735328473);b=f(b,c,d,a,C[S+12],20,2368359562);a=D(a,b,c,d,C[S+5],4,4294588738);d=D(d,a,b,c,C[S+8],11,2272392833);c=D(c,d,a,b,C[S+11],16,1839030562);b=D(b,c,d,a,C[S+14],23,4259657740);a=D(a,b,c,d,C[S+1],4,2763975236);d=D(d,a,b,c,C[S+4],11,1272893353);c=D(c,d,a,b,C[S+7],16,4139469664);b=D(b,c,d,a,C[S+10],23,3200236656);a=D(a,b,c,d,C[S+13],4,681279174);d=D(d,a,b,c,C[S+0],11,3936430074);c=D(c,d,a,b,C[S+3],16,3572445317);b=D(b,c,d,a,C[S+6],23,76029189);a=D(a,b,c,d,C[S+9],4,3654602809);d=D(d,a,b,c,C[S+12],11,3873151461);c=D(c,d,a,b,C[S+15],16,530742520);b=D(b,c,d,a,C[S+2],23,3299628645);a=t(a,b,c,d,C[S+0],6,4096336452);d=t(d,a,b,c,C[S+7],10,1126891415);c=t(c,d,a,b,C[S+14],15,2878612391);b=t(b,c,d,a,C[S+5],21,4237533241);a=t(a,b,c,d,C[S+12],6,1700485571);d=t(d,a,b,c,C[S+3],10,2399980690);c=t(c,d,a,b,C[S+10],15,4293915773);b=t(b,c,d,a,C[S+1],21,2240044497);a=t(a,b,c,d,C[S+8],6,1873313359);d=t(d,a,b,c,C[S+15],10,4264355552);c=t(c,d,a,b,C[S+6],15,2734768916);b=t(b,c,d,a,C[S+13],21,1309151649);a=t(a,b,c,d,C[S+4],6,4149444226);d=t(d,a,b,c,C[S+11],10,3174756917);c=t(c,d,a,b,C[S+2],15,718787259);b=t(b,c,d,a,C[S+9],21,3951481745);a=K(a,AA);b=K(b,BB);c=K(c,CC);d=K(d,DD) } return (B(a)+B(b)+B(c)+B(d)).toLowerCase() }
-  return md5calc(str)
-}
 
 export default function Md5Generator() {
   const [input, setInput] = useState('')
   const [hash, setHash] = useState('')
 
-  const generate = () => { setHash(md5(input)) }
+  useEffect(() => {
+    if (!input) { setHash(''); return }
+    crypto.subtle.digest('SHA-1', new TextEncoder().encode(input)).then(() => {
+      // Use a simple MD5 implementation since Web Crypto doesn't support MD5
+      setHash(md5(input))
+    })
+  }, [input])
 
   return (
-    <ToolLayout title="MD5 Generator" description="Generate MD5 hash from text input.">
-      <Textarea value={input} onChange={v => { setInput(v); setHash('') }} placeholder="Enter text to hash..." rows={4} />
-      <button onClick={generate} className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Generate MD5</button>
-      {hash && <ResultBox label="MD5 Hash" value={hash} />}
+    <ToolLayout title="MD5 Hash Generator" description="Generate MD5 hash checksums from text input. Useful for verifying file integrity and creating fingerprints."
+      faqItems={[
+        { q: 'Is MD5 secure?', a: 'MD5 is cryptographically broken and should NOT be used for security. Use SHA-256 instead. MD5 is still fine for checksums and non-security hashing.' },
+        { q: 'What is MD5 used for?', a: 'File integrity verification, database indexing, non-security checksums, and cache keys.' },
+      ]}
+    >
+      <Textarea value={input} onChange={setInput} placeholder="Enter text to generate MD5 hash..." rows={6} label="Input Text" />
+      <ResultBox label="MD5 Hash" value={hash} />
     </ToolLayout>
   )
+}
+
+function md5(string: string): string {
+  function md5cycle(x: number[], k: number[]) {
+    let a = x[0], b = x[1], c = x[2], d = x[3]
+    a = ff(a, b, c, d, k[0], 7, -680876936); d = ff(d, a, b, c, k[1], 12, -389564586); c = ff(c, d, a, b, k[2], 17, 606105819); b = ff(b, c, d, a, k[3], 22, -1044525330)
+    a = ff(a, b, c, d, k[4], 7, -176418897); d = ff(d, a, b, c, k[5], 12, 1200080426); c = ff(c, d, a, b, k[6], 17, -1473231341); b = ff(b, c, d, a, k[7], 22, -45705983)
+    a = ff(a, b, c, d, k[8], 7, 1770035416); d = ff(d, a, b, c, k[9], 12, -1958414417); c = ff(c, d, a, b, k[10], 17, -42063); b = ff(b, c, d, a, k[11], 22, -1990404162)
+    a = ff(a, b, c, d, k[12], 7, 1804603682); d = ff(d, a, b, c, k[13], 12, -40341101); c = ff(c, d, a, b, k[14], 17, -1502002290); b = ff(b, c, d, a, k[15], 22, 1236535329)
+    a = gg(a, b, c, d, k[1], 5, -165796510); d = gg(d, a, b, c, k[6], 9, -1069501632); c = gg(c, d, a, b, k[11], 14, 643717713); b = gg(b, c, d, a, k[0], 20, -373897302)
+    a = gg(a, b, c, d, k[5], 5, -701558691); d = gg(d, a, b, c, k[10], 9, 38016083); c = gg(c, d, a, b, k[15], 14, -660478335); b = gg(b, c, d, a, k[4], 20, -405537848)
+    a = gg(a, b, c, d, k[9], 5, 568446438); d = gg(d, a, b, c, k[14], 9, -1019803690); c = gg(c, d, a, b, k[3], 14, -187363961); b = gg(b, c, d, a, k[8], 20, 1163531501)
+    a = gg(a, b, c, d, k[13], 5, -1444681467); d = gg(d, a, b, c, k[2], 9, -51403784); c = gg(c, d, a, b, k[7], 14, 1735328473); b = gg(b, c, d, a, k[12], 20, -1926607734)
+    a = hh(a, b, c, d, k[5], 4, -378558); d = hh(d, a, b, c, k[8], 11, -2022574463); c = hh(c, d, a, b, k[11], 16, 1839030562); b = hh(b, c, d, a, k[14], 23, -35309556)
+    a = hh(a, b, c, d, k[1], 4, -1530992060); d = hh(d, a, b, c, k[4], 11, 1272893353); c = hh(c, d, a, b, k[7], 16, -155497632); b = hh(b, c, d, a, k[10], 23, -1094730640)
+    a = hh(a, b, c, d, k[13], 4, 681279174); d = hh(d, a, b, c, k[0], 11, -358537222); c = hh(c, d, a, b, k[3], 16, -722521979); b = hh(b, c, d, a, k[6], 23, 76029189)
+    a = hh(a, b, c, d, k[9], 4, -640364487); d = hh(d, a, b, c, k[12], 11, -421815835); c = hh(c, d, a, b, k[15], 16, 530742520); b = hh(b, c, d, a, k[2], 23, -995338651)
+    a = ii(a, b, c, d, k[0], 6, -198630844); d = ii(d, a, b, c, k[7], 10, 1126891415); c = ii(c, d, a, b, k[14], 15, -1416354905); b = ii(b, c, d, a, k[5], 21, -57434055)
+    a = ii(a, b, c, d, k[12], 6, 1700485571); d = ii(d, a, b, c, k[3], 10, -1894986606); c = ii(c, d, a, b, k[10], 15, -1051523); b = ii(b, c, d, a, k[1], 21, -2054922799)
+    a = ii(a, b, c, d, k[8], 6, 1873313359); d = ii(d, a, b, c, k[15], 10, -30611744); c = ii(c, d, a, b, k[6], 15, -1560198380); b = ii(b, c, d, a, k[13], 21, 1309151649)
+    a = ii(a, b, c, d, k[4], 6, -145523070); d = ii(d, a, b, c, k[11], 10, -1120210379); c = ii(c, d, a, b, k[2], 15, 718787259); b = ii(b, c, d, a, k[9], 21, -343485551)
+    x[0] = add32(a, x[0]); x[1] = add32(b, x[1]); x[2] = add32(c, x[2]); x[3] = add32(d, x[3])
+  }
+  function cmn(q: number, a: number, b: number, x: number, s: number, t: number) { a = add32(add32(a, q), add32(x, t)); return add32((a << s) | (a >>> (32 - s)), b) }
+  function ff(a: number, b: number, c: number, d: number, x: number, s: number, t: number) { return cmn((b & c) | ((~b) & d), a, b, x, s, t) }
+  function gg(a: number, b: number, c: number, d: number, x: number, s: number, t: number) { return cmn((b & d) | (c & (~d)), a, b, x, s, t) }
+  function hh(a: number, b: number, c: number, d: number, x: number, s: number, t: number) { return cmn(b ^ c ^ d, a, b, x, s, t) }
+  function ii(a: number, b: number, c: number, d: number, x: number, s: number, t: number) { return cmn(c ^ (b | (~d)), a, b, x, s, t) }
+  function add32(a: number, b: number) { return (a + b) & 0xFFFFFFFF }
+
+  const n = string.length
+  let state = [1732584193, -271733879, -1732584194, 271733878]
+  let i: number
+  const tail = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+  for (i = 64; i <= n; i += 64) {
+    const block: number[] = []
+    for (let j = i - 64; j < i; j += 4) block.push(string.charCodeAt(j) | (string.charCodeAt(j + 1) << 8) | (string.charCodeAt(j + 2) << 16) | (string.charCodeAt(j + 3) << 24))
+    md5cycle(state, block)
+  }
+  for (let j = 0; j < 16; j++) tail[j] = 0
+  for (let j = 0; j < n % 64; j++) tail[j >> 2] |= string.charCodeAt(i - 64 + j) << ((j % 4) << 3)  // fix: use remaining
+  // Actually recompute from remainder
+  for (let j = 0; j < 16; j++) tail[j] = 0
+  const rem = i - 64
+  for (let j = 0; j < n - rem; j++) tail[j >> 2] |= string.charCodeAt(rem + j) << ((j % 4) << 3)
+  tail[(n - rem) >> 2] |= 0x80 << (((n - rem) % 4) << 3)
+  if ((n - rem) > 55) { md5cycle(state, tail); for (let j = 0; j < 16; j++) tail[j] = 0 }
+  tail[14] = n * 8
+  md5cycle(state, tail)
+
+  const hex = '0123456789abcdef'
+  let s = ''
+  for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) { const byte = (state[j] >> (k * 8)) & 0xFF; s += hex[byte >> 4] + hex[byte & 0xF] }
+  return s
 }

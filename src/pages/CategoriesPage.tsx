@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { tools, categories } from '../data/tools'
 import { FileText, Type, Code, Image, Wrench } from 'lucide-react'
+import SEO from '../components/SEO'
 
 const iconMap: Record<string, any> = { FileText, Type, Code, Image, Wrench }
 const colorMap: Record<string, string> = { 'text-content': 'bg-blue-50 border-blue-200', 'seo-analysis': 'bg-green-50 border-green-200', 'developer': 'bg-purple-50 border-purple-200', 'image-media': 'bg-red-50 border-red-200', 'utility': 'bg-amber-50 border-amber-200' }
@@ -8,6 +9,7 @@ const colorMap: Record<string, string> = { 'text-content': 'bg-blue-50 border-bl
 export default function CategoriesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
+      <SEO title="SEO Tool Categories" description="Browse 50+ free SEO tools by category: text & content, SEO analysis, developer tools, image & media, and utility tools." path="/categories" />
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Tool Categories</h1>
       <div className="space-y-10">
         {categories.map(c => {

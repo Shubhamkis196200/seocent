@@ -1,37 +1,44 @@
 import { useState } from 'react'
-import { ToolLayout, ResultBox } from '../../components/ToolUI'
-import { Plus, Trash2 } from 'lucide-react'
+import { ToolLayout, InputField, ResultBox } from '../../components/ToolUI'
 
-interface LangEntry { lang: string; url: string }
-const LANGS = ['en','es','fr','de','it','pt','nl','ru','ja','ko','zh','ar','hi','pl','sv','da','no','fi','tr','th']
+const languages = [
+  { code: 'en', label: 'English' }, { code: 'es', label: 'Spanish' }, { code: 'fr', label: 'French' },
+  { code: 'de', label: 'German' }, { code: 'it', label: 'Italian' }, { code: 'pt', label: 'Portuguese' },
+  { code: 'nl', label: 'Dutch' }, { code: 'ru', label: 'Russian' }, { code: 'ja', label: 'Japanese' },
+  { code: 'zh', label: 'Chinese' }, { code: 'ko', label: 'Korean' }, { code: 'ar', label: 'Arabic' },
+  { code: 'hi', label: 'Hindi' }, { code: 'sv', label: 'Swedish' }, { code: 'da', label: 'Danish' },
+  { code: 'x-default', label: 'Default / Fallback' },
+]
 
 export default function HreflangTagGenerator() {
-  const [entries, setEntries] = useState<LangEntry[]>([{ lang: 'en', url: 'https://example.com/' }, { lang: 'es', url: 'https://example.com/es/' }])
-  const [xDefault, setXDefault] = useState('')
+  const [entries, setEntries] = useState([{ lang: 'en', url: '' }, { lang: 'es', url: '' }])
 
-  const add = () => setEntries([...entries, { lang: 'fr', url: '' }])
-  const remove = (i: number) => setEntries(entries.filter((_, j) => j !== i))
-
-  const output = entries.map(e => `<link rel="alternate" hreflang="${e.lang}" href="${e.url}" />`).join('\n') +
-    (xDefault ? `\n<link rel="alternate" hreflang="x-default" href="${xDefault}" />` : '')
+  const addEntry = () => setEntries([...entries, { lang: 'fr', url: '' }])
+  const output = entries.filter(e => e.url).map(e => `<link rel="alternate" hreflang="${e.lang}" href="${e.url}">`).join('\n')
 
   return (
-    <ToolLayout title="Hreflang Tag Generator" description="Generate hreflang tags for multilingual and multi-regional sites.">
+    <ToolLayout title="Hreflang Tag Generator" description="Generate hreflang tags for multilingual and multi-regional websites. Help Google serve the right language version."
+      faqItems={[
+        { q: 'What are hreflang tags?', a: 'Hreflang tags tell search engines which language version of a page to show to users in different countries or languages.' },
+        { q: 'Should I include x-default?', a: 'Yes, x-default specifies the fallback page for users whose language doesn\'t match any hreflang tag.' },
+      ]}
+    >
       {entries.map((e, i) => (
-        <div key={i} className="flex gap-2 mb-2">
-          <select value={e.lang} onChange={ev => { const n = [...entries]; n[i].lang = ev.target.value; setEntries(n) }} className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-24">
-            {LANGS.map(l => <option key={l} value={l}>{l}</option>)}
-          </select>
-          <input value={e.url} onChange={ev => { const n = [...entries]; n[i].url = ev.target.value; setEntries(n) }} placeholder="https://example.com/" className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1" />
-          <button onClick={() => remove(i)} className="text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
+        <div key={i} className="flex gap-3 items-end">
+          <div className="w-40">
+            <label className="block text-xs text-gray-500 mb-1">Language</label>
+            <select value={e.lang} onChange={ev => { const n = [...entries]; n[i].lang = ev.target.value; setEntries(n) }} className="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm bg-white">
+              {languages.map(l => <option key={l.code} value={l.code}>{l.label} ({l.code})</option>)}
+            </select>
+          </div>
+          <div className="flex-1">
+            <InputField label="" value={e.url} onChange={v => { const n = [...entries]; n[i].url = v; setEntries(n) }} placeholder={`https://example.com/${e.lang}/page`} />
+          </div>
+          {entries.length > 2 && <button onClick={() => setEntries(entries.filter((_, j) => j !== i))} className="text-red-500 text-sm pb-2">✕</button>}
         </div>
       ))}
-      <button onClick={add} className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 mb-4"><Plus size={14} /> Add Language</button>
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">x-default URL (optional)</label>
-        <input value={xDefault} onChange={e => setXDefault(e.target.value)} placeholder="https://example.com/" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <ResultBox label="Hreflang Tags" value={output} />
+      <button onClick={addEntry} className="text-sm text-blue-600 hover:underline">+ Add Language</button>
+      <ResultBox label="Hreflang Tags" value={output} language="html" />
     </ToolLayout>
   )
 }

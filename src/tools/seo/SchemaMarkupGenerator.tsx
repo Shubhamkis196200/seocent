@@ -1,38 +1,86 @@
 import { useState } from 'react'
-import { ToolLayout, ResultBox } from '../../components/ToolUI'
-
-const schemas: Record<string, any> = {
-  Article: { '@type': 'Article', headline: '', author: { '@type': 'Person', name: '' }, datePublished: '', description: '' },
-  FAQ: { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Question 1?', acceptedAnswer: { '@type': 'Answer', text: 'Answer 1' } }] },
-  HowTo: { '@type': 'HowTo', name: '', step: [{ '@type': 'HowToStep', text: 'Step 1' }] },
-  Product: { '@type': 'Product', name: '', description: '', offers: { '@type': 'Offer', price: '', priceCurrency: 'USD' } },
-  LocalBusiness: { '@type': 'LocalBusiness', name: '', address: { '@type': 'PostalAddress', streetAddress: '', addressLocality: '', addressRegion: '', postalCode: '' }, telephone: '' },
-  Event: { '@type': 'Event', name: '', startDate: '', location: { '@type': 'Place', name: '' } },
-  Recipe: { '@type': 'Recipe', name: '', prepTime: 'PT30M', cookTime: 'PT1H', recipeIngredient: ['Ingredient 1'], recipeInstructions: [{ '@type': 'HowToStep', text: 'Step 1' }] },
-  Video: { '@type': 'VideoObject', name: '', description: '', thumbnailUrl: '', uploadDate: '' },
-}
+import { ToolLayout, InputField, ResultBox, SelectField, Textarea } from '../../components/ToolUI'
 
 export default function SchemaMarkupGenerator() {
   const [type, setType] = useState('Article')
-  const [json, setJson] = useState(JSON.stringify({ '@context': 'https://schema.org', ...schemas[type] }, null, 2))
+  const [name, setName] = useState('')
+  const [desc, setDesc] = useState('')
+  const [url, setUrl] = useState('')
+  const [image, setImage] = useState('')
+  const [author, setAuthor] = useState('')
+  const [datePublished, setDatePublished] = useState('')
+  const [faqItems, setFaqItems] = useState<{ q: string; a: string }[]>([{ q: '', a: '' }])
 
-  const handleTypeChange = (t: string) => {
-    setType(t)
-    setJson(JSON.stringify({ '@context': 'https://schema.org', ...schemas[t] }, null, 2))
+  const buildSchema = () => {
+    const base: any = { '@context': 'https://schema.org', '@type': type }
+    if (type === 'Article' || type === 'BlogPosting') {
+      if (name) base.headline = name
+      if (desc) base.description = desc
+      if (url) base.url = url
+      if (image) base.image = image
+      if (author) base.author = { '@type': 'Person', name: author }
+      if (datePublished) base.datePublished = datePublished
+    } else if (type === 'FAQPage') {
+      base.mainEntity = faqItems.filter(f => f.q && f.a).map(f => ({
+        '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    } else if (type === 'Product') {
+      if (name) base.name = name
+      if (desc) base.description = desc
+      if (image) base.image = image
+    } else if (type === 'Organization') {
+      if (name) base.name = name
+      if (desc) base.description = desc
+      if (url) base.url = url
+      if (image) base.logo = image
+    } else {
+      if (name) base.name = name
+      if (desc) base.description = desc
+      if (url) base.url = url
+    }
+    return JSON.stringify(base, null, 2)
   }
 
   return (
-    <ToolLayout title="Schema Markup Generator" description="Generate JSON-LD structured data for Article, FAQ, HowTo, Product, and more.">
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Schema Type</label>
-        <div className="flex flex-wrap gap-2">
-          {Object.keys(schemas).map(t => (
-            <button key={t} onClick={() => handleTypeChange(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${type === t ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
-          ))}
+    <ToolLayout title="Schema Markup Generator" description="Generate JSON-LD structured data for Article, FAQ, Product, Organization, and more. Improve your rich snippets in Google."
+      faqItems={[
+        { q: 'What is Schema Markup?', a: 'Schema markup is structured data code that helps search engines understand your content and display rich snippets.' },
+        { q: 'Which format should I use?', a: 'Google recommends JSON-LD format, which is what this tool generates.' },
+      ]}
+    >
+      <SelectField label="Schema Type" value={type} onChange={setType} options={[
+        { value: 'Article', label: 'Article' }, { value: 'BlogPosting', label: 'Blog Post' },
+        { value: 'FAQPage', label: 'FAQ Page' }, { value: 'Product', label: 'Product' },
+        { value: 'Organization', label: 'Organization' }, { value: 'WebSite', label: 'Website' },
+        { value: 'LocalBusiness', label: 'Local Business' },
+      ]} />
+      {type !== 'FAQPage' ? (
+        <div className="space-y-4">
+          <InputField label="Name / Headline" value={name} onChange={setName} placeholder="Enter name..." />
+          <InputField label="Description" value={desc} onChange={setDesc} placeholder="Brief description..." />
+          <div className="grid md:grid-cols-2 gap-4">
+            <InputField label="URL" value={url} onChange={setUrl} placeholder="https://..." />
+            <InputField label="Image URL" value={image} onChange={setImage} placeholder="https://..." />
+          </div>
+          {(type === 'Article' || type === 'BlogPosting') && (
+            <div className="grid md:grid-cols-2 gap-4">
+              <InputField label="Author" value={author} onChange={setAuthor} placeholder="Author name" />
+              <InputField label="Date Published" value={datePublished} onChange={setDatePublished} placeholder="2024-01-15" type="date" />
+            </div>
+          )}
         </div>
-      </div>
-      <textarea value={json} onChange={e => setJson(e.target.value)} rows={15} className="w-full border border-gray-300 rounded-xl p-4 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-      <ResultBox label="Embed this in your HTML <head>" value={`<script type="application/ld+json">\n${json}\n</script>`} />
+      ) : (
+        <div className="space-y-3">
+          {faqItems.map((f, i) => (
+            <div key={i} className="border border-gray-200 rounded-xl p-4 space-y-2">
+              <InputField label={`Question ${i + 1}`} value={f.q} onChange={v => { const n = [...faqItems]; n[i].q = v; setFaqItems(n) }} placeholder="Enter question..." />
+              <Textarea value={f.a} onChange={v => { const n = [...faqItems]; n[i].a = v; setFaqItems(n) }} placeholder="Enter answer..." rows={2} label={`Answer ${i + 1}`} />
+            </div>
+          ))}
+          <button onClick={() => setFaqItems([...faqItems, { q: '', a: '' }])} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">+ Add Question</button>
+        </div>
+      )}
+      <ResultBox label="JSON-LD Schema" value={`<script type="application/ld+json">\n${buildSchema()}\n</script>`} language="json" />
     </ToolLayout>
   )
 }

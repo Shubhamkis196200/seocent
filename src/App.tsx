@@ -6,6 +6,7 @@ import CategoriesPage from './pages/CategoriesPage'
 import BlogPage from './pages/BlogPage'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 // Text tools
 import WordCounter from './tools/text/WordCounter'
@@ -133,6 +134,7 @@ export default function App() {
           <Route path="/tools/markdown-to-html" element={<MarkdownToHtml />} />
           <Route path="/tools/csv-to-json" element={<CsvToJson />} />
           <Route path="/tools/json-to-csv" element={<JsonToCsv />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <Footer />

@@ -1,21 +1,32 @@
 import { useState } from 'react'
-import { ToolLayout, Textarea, ResultBox } from '../../components/ToolUI'
+import { ToolLayout, Textarea, ResultBox, ToggleButton } from '../../components/ToolUI'
 
 export default function HtmlEntityEncoder() {
   const [input, setInput] = useState('')
   const [mode, setMode] = useState<'encode' | 'decode'>('encode')
 
-  const encode = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c))
-  const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+  const encode = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+  const decode = (s: string) => {
+    const el = document.createElement('textarea')
+    el.innerHTML = s
+    return el.value
+  }
+
+  const result = mode === 'encode' ? encode(input) : decode(input)
 
   return (
-    <ToolLayout title="HTML Entity Encoder/Decoder" description="Encode and decode HTML entities.">
-      <div className="flex gap-2 mb-3">
-        <button onClick={() => setMode('encode')} className={`px-3 py-1.5 rounded-lg text-sm font-medium ${mode === 'encode' ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>Encode</button>
-        <button onClick={() => setMode('decode')} className={`px-3 py-1.5 rounded-lg text-sm font-medium ${mode === 'decode' ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}>Decode</button>
+    <ToolLayout title="HTML Entity Encoder/Decoder" description="Encode special characters to HTML entities or decode them back. Essential for safely displaying HTML in web pages."
+      faqItems={[
+        { q: 'Why encode HTML entities?', a: 'To prevent XSS attacks and ensure special characters like <, >, & display correctly in HTML.' },
+        { q: 'What characters need encoding?', a: 'At minimum: & (&amp;), < (&lt;), > (&gt;), " (&quot;), and \' (&#39;).' },
+      ]}
+    >
+      <div className="flex gap-2">
+        <ToggleButton active={mode === 'encode'} onClick={() => setMode('encode')}>Encode</ToggleButton>
+        <ToggleButton active={mode === 'decode'} onClick={() => setMode('decode')}>Decode</ToggleButton>
       </div>
-      <Textarea value={input} onChange={setInput} placeholder={mode === 'encode' ? 'Enter text with <html> & "special" chars...' : 'Enter &lt;encoded&gt; text...'} />
-      <ResultBox label={mode === 'encode' ? 'Encoded' : 'Decoded'} value={mode === 'encode' ? encode(input) : decode(input)} />
+      <Textarea value={input} onChange={setInput} placeholder={mode === 'encode' ? '<p>Hello & "World"</p>' : '&lt;p&gt;Hello&lt;/p&gt;'} rows={6} label="Input" />
+      <ResultBox label={mode === 'encode' ? 'Encoded' : 'Decoded'} value={result} />
     </ToolLayout>
   )
 }

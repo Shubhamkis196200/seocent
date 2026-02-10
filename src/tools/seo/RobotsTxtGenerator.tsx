@@ -1,39 +1,47 @@
 import { useState } from 'react'
-import { ToolLayout, ResultBox } from '../../components/ToolUI'
-import { Plus, Trash2 } from 'lucide-react'
-
-interface Rule { agent: string; type: 'Allow' | 'Disallow'; path: string }
+import { ToolLayout, InputField, ResultBox } from '../../components/ToolUI'
 
 export default function RobotsTxtGenerator() {
-  const [rules, setRules] = useState<Rule[]>([{ agent: '*', type: 'Disallow', path: '/admin/' }])
+  const [rules, setRules] = useState([{ agent: '*', disallow: ['/admin/', '/private/'], allow: ['/'] }])
   const [sitemap, setSitemap] = useState('')
   const [crawlDelay, setCrawlDelay] = useState('')
 
-  const add = () => setRules([...rules, { agent: '*', type: 'Disallow', path: '/' }])
-  const remove = (i: number) => setRules(rules.filter((_, j) => j !== i))
-  const update = (i: number, field: keyof Rule, val: string) => { const r = [...rules]; (r[i] as any)[field] = val; setRules(r) }
+  const output = rules.map(r => [
+    `User-agent: ${r.agent}`,
+    ...r.allow.filter(Boolean).map(a => `Allow: ${a}`),
+    ...r.disallow.filter(Boolean).map(d => `Disallow: ${d}`),
+    crawlDelay ? `Crawl-delay: ${crawlDelay}` : '',
+  ].filter(Boolean).join('\n')).join('\n\n') + (sitemap ? `\n\nSitemap: ${sitemap}` : '')
 
-  const grouped = rules.reduce((acc, r) => { (acc[r.agent] = acc[r.agent] || []).push(r); return acc }, {} as Record<string, Rule[]>)
-  const output = Object.entries(grouped).map(([agent, rs]) =>
-    `User-agent: ${agent}\n${rs.map(r => `${r.type}: ${r.path}`).join('\n')}`
-  ).join('\n\n') + (crawlDelay ? `\nCrawl-delay: ${crawlDelay}` : '') + (sitemap ? `\n\nSitemap: ${sitemap}` : '')
+  const addDisallow = (idx: number) => {
+    const n = [...rules]; n[idx].disallow.push(''); setRules(n)
+  }
 
   return (
-    <ToolLayout title="Robots.txt Generator" description="Visual builder for robots.txt with allow/disallow rules.">
-      {rules.map((r, i) => (
-        <div key={i} className="flex gap-2 mb-2 items-center">
-          <input value={r.agent} onChange={e => update(i, 'agent', e.target.value)} placeholder="User-agent" className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32" />
-          <select value={r.type} onChange={e => update(i, 'type', e.target.value as any)} className="border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option>Allow</option><option>Disallow</option>
-          </select>
-          <input value={r.path} onChange={e => update(i, 'path', e.target.value)} placeholder="/path/" className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1" />
-          <button onClick={() => remove(i)} className="text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
+    <ToolLayout title="Robots.txt Generator" description="Build a robots.txt file with a visual interface. Control which pages search engines can crawl."
+      faqItems={[
+        { q: 'What is robots.txt?', a: 'A file at your site root that tells search engine bots which pages they can/cannot crawl.' },
+        { q: 'Where should robots.txt be placed?', a: 'At your domain root: https://example.com/robots.txt' },
+      ]}
+    >
+      {rules.map((rule, ri) => (
+        <div key={ri} className="border border-gray-200 rounded-xl p-4 space-y-3">
+          <InputField label="User-Agent" value={rule.agent} onChange={v => { const n = [...rules]; n[ri].agent = v; setRules(n) }} placeholder="*" />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Disallow Paths</label>
+            {rule.disallow.map((d, di) => (
+              <div key={di} className="flex gap-2 mb-2">
+                <input value={d} onChange={e => { const n = [...rules]; n[ri].disallow[di] = e.target.value; setRules(n) }} placeholder="/path/" className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                <button onClick={() => { const n = [...rules]; n[ri].disallow.splice(di, 1); setRules(n) }} className="text-red-500 text-sm px-2">✕</button>
+              </div>
+            ))}
+            <button onClick={() => addDisallow(ri)} className="text-sm text-blue-600 hover:underline">+ Add path</button>
+          </div>
         </div>
       ))}
-      <button onClick={add} className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 mt-2"><Plus size={14} /> Add Rule</button>
-      <div className="grid md:grid-cols-2 gap-3 mt-4">
-        <div><label className="block text-sm font-medium text-gray-700 mb-1">Sitemap URL</label><input value={sitemap} onChange={e => setSitemap(e.target.value)} placeholder="https://example.com/sitemap.xml" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" /></div>
-        <div><label className="block text-sm font-medium text-gray-700 mb-1">Crawl Delay (seconds)</label><input value={crawlDelay} onChange={e => setCrawlDelay(e.target.value)} placeholder="10" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" /></div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <InputField label="Sitemap URL" value={sitemap} onChange={setSitemap} placeholder="https://example.com/sitemap.xml" />
+        <InputField label="Crawl Delay (seconds)" value={crawlDelay} onChange={setCrawlDelay} placeholder="10" />
       </div>
       <ResultBox label="robots.txt" value={output} />
     </ToolLayout>
